@@ -3,16 +3,15 @@ import { PRODUCTS, searchProducts, nutrientsForPortion } from './products';
 
 describe('searchProducts', () => {
   it('находит продукт по подстроке', () => {
-    const res = searchProducts('куриц');
-    expect(res.some((p) => p.id === 'chicken')).toBe(true);
+    expect(searchProducts('куриц').some((p) => p.id === 'chicken')).toBe(true);
   });
 
   it('регистронезависимый поиск', () => {
     expect(searchProducts('ЯБЛОКО').some((p) => p.id === 'apple')).toBe(true);
   });
 
-  it('короткий запрос отдаёт список по умолчанию', () => {
-    expect(searchProducts('a').length).toBeGreaterThan(0);
+  it('слишком короткий запрос ничего не возвращает', () => {
+    expect(searchProducts('a')).toHaveLength(0);
   });
 
   it('несуществующий продукт даёт пустой результат', () => {
