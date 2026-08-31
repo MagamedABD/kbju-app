@@ -1,15 +1,8 @@
-export interface Nutrients {
-  calories: number;
-  protein: number;
-  fat: number;
-  carbs: number;
-}
-
 export interface Product {
   id: string;
   name: string;
   /** КБЖУ на 100 г. */
-  per100: Nutrients;
+  per100: { calories: number; protein: number; fat: number; carbs: number };
   /** Вес одной штуки в граммах, если продукт штучный. */
   pieceGrams?: number;
 }
@@ -30,23 +23,30 @@ export const PRODUCTS: Product[] = [
   { id: 'yogurt', name: 'Йогурт натуральный 3.2%', per100: { calories: 66, protein: 5, fat: 3.2, carbs: 4 } },
   { id: 'salad', name: 'Овощной салат с маслом', per100: { calories: 92, protein: 1.2, fat: 7, carbs: 5 } },
   { id: 'coffee', name: 'Кофе с молоком без сахара', per100: { calories: 37, protein: 2, fat: 2, carbs: 3 } },
-  { id: 'oatmilk', name: 'Молоко овсяное', per100: { calories: 45, protein: 1, fat: 1.5, carbs: 7 } },
 ];
 
 /** Поиск продуктов по подстроке (регистронезависимо). */
 export function searchProducts(query: string, source: Product[] = PRODUCTS): Product[] {
   const q = query.trim().toLowerCase();
-  if (q.length < 2) return source.slice(0, 8);
+  if (q.length < 2) return [];
   return source.filter((p) => p.name.toLowerCase().includes(q));
 }
 
-/** Пересчёт КБЖУ продукта на порцию в граммах. */
+export interface Nutrients {
+  calories: number;
+  protein: number;
+  fat: number;
+  carbs: number;
+}
+
+/** Пересчёт КБЖУ продукта под конкретную порцию в граммах. */
 export function nutrientsForPortion(product: Product, grams: number): Nutrients {
   const k = grams / 100;
+  const round = (n: number): number => Math.round(n * k * 10) / 10;
   return {
     calories: Math.round(product.per100.calories * k),
-    protein: Math.round(product.per100.protein * k * 10) / 10,
-    fat: Math.round(product.per100.fat * k * 10) / 10,
-    carbs: Math.round(product.per100.carbs * k * 10) / 10,
+    protein: round(product.per100.protein),
+    fat: round(product.per100.fat),
+    carbs: round(product.per100.carbs),
   };
 }
